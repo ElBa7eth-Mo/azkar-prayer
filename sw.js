@@ -1,5 +1,5 @@
-const C='azkar-v7';
-const CORE=['./','./index.html','./manifest.json?v=2','./icon-192.png','./icon-512.png'];
+const C='azkar-v8';
+const CORE=['./','./index.html','./manifest.json?v=2','./icon-192.png','./icon-512.png','./notif.js','./notif-ui.js','./kids.js','./polish.js'];
 const BIG=['./quran-data.js','./tafsir-data.js','./extras-data.js'];
 self.addEventListener('install',e=>{
  e.waitUntil(caches.open(C).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))
@@ -23,9 +23,17 @@ self.addEventListener('fetch',e=>{
   );
   return
  }
+ const same=new URL(e.request.url).origin===location.origin;
+ if(same&&(e.request.destination==='script'||e.request.destination==='style')){
+  e.respondWith(fetch(e.request).then(n=>{
+   if(n&&n.ok){const cp=n.clone();caches.open(C).then(c=>c.put(e.request,cp))}
+   return n
+  }).catch(()=>caches.match(e.request).then(r=>r||caches.match('./index.html'))));
+  return
+ }
  e.respondWith(
   caches.match(e.request).then(r=>r||fetch(e.request).then(n=>{
-   if(n.ok&&new URL(e.request.url).origin===location.origin){
+   if(n.ok&&same){
     const cp=n.clone();caches.open(C).then(c=>c.put(e.request,cp))
    }
    return n
