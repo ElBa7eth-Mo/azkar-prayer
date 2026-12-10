@@ -15,7 +15,9 @@ self.addEventListener('activate',e=>{
   e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x))))
     .then(()=>caches.open(C))
     .then(c=>Promise.all(BIG.map(u=>c.add(u).catch(()=>{}))))
-    .then(()=>self.clients.claim()))
+    .then(()=>self.clients.claim())
+    .then(()=>self.clients.matchAll({type:'window'}))
+    .then(cs=>cs.forEach(c=>{try{c.navigate(c.url)}catch(e){}})))
 });
 const cacheFirst=u=>caches.match(u).then(r=>r||fetch(u).then(n=>{
   if(n&&n.ok)caches.open(C).then(c=>c.put(u,n.clone()));
