@@ -62,6 +62,7 @@ body.t-gold{--bg:#0a1f1a;--card:#124236;--border:#1f5a49;--nav:#0e2d27;--text:#f
 <div class="wrap">
 <div class="pg" id="p-home" style="display:block"><div class="hero"><div style="font-size:22px;font-weight:700;color:var(--accent);margin-bottom:2px">النجوى</div><div style="font-size:12px;opacity:.72;margin-bottom:8px;letter-spacing:.5px">أذكار ومواقيت الصلاة</div><div id="hdate"></div><div id="city"></div><div id="nx"></div><div id="cd">--:--:--</div><div id="pl"></div></div>
 <button class="btn" id="inst" onclick="install()">ثبّت النجوى على موبايلك</button>
+<button class="btn alt" onclick="KIDS.open(true)">🧸 وضع الأطفال</button>
 <div id="wird"></div>
 <div id="plog"></div>
 <div id="occ"></div>
@@ -72,14 +73,11 @@ body.t-gold{--bg:#0a1f1a;--card:#124236;--border:#1f5a49;--nav:#0e2d27;--text:#f
 <div class="pg" id="p-quran"><div id="qroot"></div></div>
 <div class="pg" id="p-ts"><div class="card"><h3>المسبحة</h3><input type="text" id="tt" style="width:100%" onchange="TT=this.value;localStorage.setItem('az_tt',TT)"><div id="tn">0</div><button class="big" onclick="tsTap()">سَبِّح</button><button class="btn alt" onclick="TS=0;localStorage.setItem('az_ts',0);renderTs()">تصفير</button></div></div>
 <div class="pg" id="p-q"><div class="card" style="text-align:center"><h3>اتجاه القبلة</h3><div id="qc"><div id="qa"></div></div><div id="qd" style="font-size:22px"></div><p class="note" id="qn"></p><button class="btn" onclick="compass()">تشغيل البوصلة</button><button class="btn alt" onclick="camQibla()">📷 القبلة بالكاميرا</button><video id="qcam" playsinline autoplay style="display:none;width:100%;border-radius:14px;margin-top:10px"></video><button class="btn alt" onclick="nearestMosque()">🕌 أقرب مسجد إليّ</button><button class="btn alt" onclick="locate()">تحديد موقعي</button></div></div>
-<div class="pg" id="p-set"><div id="setb"></div><div class="card"><h3>المظهر واللغة 🎨</h3>
+<div class="pg" id="p-set"><div id="setb" style="display:none"></div><div id="ncroot"></div>
+<div class="card"><h3>المظهر واللغة 🎨</h3>
 <label class="row">السمة <select id="themesel" onchange="setTheme(this.value)"><option value="">نيلي ليلي (افتراضي)</option><option value="light">نهاري فاتح</option><option value="ocean">محيطي</option><option value="rose">وردي</option><option value="gold">أخضر وذهبي</option></select></label>
 <label class="row">اللغة <select id="langsel" onchange="localStorage.setItem('az_lang',this.value);applyLang();renderHome()"><option value="">العربية</option><option value="en">English</option></select></label>
 <p class="note">الإنجليزية تغطي القوائم الرئيسية حاليًا.</p></div>
-<div class="card"><h3>الأذان الصوتي 🕌</h3>
-<label class="row">تشغيل الأذان وقت الصلاة <input type="checkbox" id="adhanbox" onchange="localStorage.setItem('az_adhanon',this.checked?'1':'0')"></label>
-<div id="adhanlist"></div></div>
-<div class="card"><h3>أذكاري الخاصة ❤️</h3><p class="note">أضف ذكرًا من عندك مع وقت تنبيه يومي (يعمل والتطبيق مفتوح).</p><input type="text" id="caz_t" placeholder="نص الذكر" style="width:100%"><label class="row">وقت التنبيه <input type="text" id="caz_tm" inputmode="numeric" placeholder="20:00" style="width:90px;text-align:center"></label><button class="btn" onclick="addCustAz()">أضف الذكر</button><div id="cazlist"></div></div>
 <div class="card"><h3>النسخ الاحتياطي 💾</h3><p class="note">احفظ سجلّك وإعداداتك في ملف، أو استعدها.</p><button class="btn" onclick="exportBackup()">تنزيل نسخة احتياطية</button><label class="btn alt" style="display:block;text-align:center;cursor:pointer">استعادة من ملف<input type="file" accept=".json" style="display:none" onchange="importBackup(event)"></label></div></div>
 </div>
 <div id="aybar"></div><div id="tafbox"></div>
@@ -417,4 +415,8 @@ h+='<div class="qnav">'+(n>1?`<button class="btn alt" onclick="openSurah(${n-1})
 $('#qroot').innerHTML=h;scrollTo(0,0)}
 applyTheme();applyLang();if(S.rem.fast===undefined){S.rem.fast=1;save()}renderCats();renderSet();renderSet2();renderAdhanSet();renderQibla();renderTs();loadQuran();tick();setInterval(tick,1000);
 </script>
+<script src="notif.js?v=1"></script>
+<script src="notif-ui.js?v=1"></script>
+<script src="kids.js?v=1"></script>
+<script src="polish.js?v=1"></script>
 </body></html>
