@@ -1,5 +1,5 @@
 <!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>نجوى</title><link rel="manifest" href="manifest.json?v=2"><meta name="theme-color" content="var(--bg)"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<title>النجوى</title><link rel="manifest" href="manifest.json?v=2"><meta name="theme-color" content="var(--bg)"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}body{margin:0;background:var(--bg);color:var(--text);font-family:'Amiri','Noto Naskh Arabic','Traditional Arabic',Tahoma,sans-serif;padding-bottom:84px}
@@ -60,8 +60,8 @@ body.t-gold{--bg:#0a1f1a;--card:#124236;--border:#1f5a49;--nav:#0e2d27;--text:#f
 </style></head><body>
 <div id="ban"></div>
 <div class="wrap">
-<div class="pg" id="p-home" style="display:block"><div class="hero"><div style="font-size:22px;font-weight:700;color:var(--accent);margin-bottom:2px">نجوى</div><div style="font-size:12px;opacity:.72;margin-bottom:8px;letter-spacing:.5px">أذكار ومواقيت الصلاة</div><div id="hdate"></div><div id="city"></div><div id="nx"></div><div id="cd">--:--:--</div><div id="pl"></div></div>
-<button class="btn" id="inst" onclick="install()">ثبّت نجوى على موبايلك</button>
+<div class="pg" id="p-home" style="display:block"><div class="hero"><div style="font-size:22px;font-weight:700;color:var(--accent);margin-bottom:2px">النجوى</div><div style="font-size:12px;opacity:.72;margin-bottom:8px;letter-spacing:.5px">أذكار ومواقيت الصلاة</div><div id="hdate"></div><div id="city"></div><div id="nx"></div><div id="cd">--:--:--</div><div id="pl"></div></div>
+<button class="btn" id="inst" onclick="install()">ثبّت النجوى على موبايلك</button>
 <div id="wird"></div>
 <div id="plog"></div>
 <div id="occ"></div>
@@ -171,7 +171,7 @@ function renderHome(){
  const ms=nt-new Date(),h=Math.floor(ms/36e5),m=Math.floor(ms%36e5/6e4),s=Math.floor(ms%6e4/1e3);
  $('#nx').textContent='الصلاة القادمة: '+PN[nk];
  $('#cd').textContent=[h,m,s].map(x=>String(x).padStart(2,'0')).join(':');
- document.title='نجوى • '+PN[nk]+' '+$('#cd').textContent;renderOcc();renderWird();renderAchv();
+ document.title='النجوى • '+PN[nk]+' '+$('#cd').textContent;renderOcc();renderWird();renderAchv();
 }
 function reminders(){
  const T=today(),L=[];
@@ -218,7 +218,7 @@ const CNT=JSON.parse(localStorage.getItem('az_cnt')||'{}');
 function renderCats(){$('#cats').innerHTML=CATS.map(c=>`<button class="cat" onclick="openCat('${c.id}')"><span>${c.i}</span>${c.t}<small>${c.d.length}</small></button>`).join('')+`<button class="cat" onclick="loadExtras(()=>openExtra('asma'))"><span>🕋</span>أسماء الله الحسنى<small>٩٩</small></button><button class="cat" onclick="loadExtras(()=>openExtra('stories'))"><span>📜</span>قصص الأنبياء<small>٢٥</small></button><button class="cat" onclick="loadExtras(()=>openExtra('occ'))"><span>🌦️</span>أدعية المناسبات<small>٨</small></button><button class="cat" onclick="loadExtras(()=>openExtra('tajweed'))"><span>🎙️</span>أحكام التجويد<small>٧</small></button>`+(custAz().length?`<button class="cat" onclick="openCust()"><span>❤️</span>أذكاري<small>${custAz().length}</small></button>`:'')}
 function openCat(id){const c=CATS.find(x=>x.id===id),day=new Date().toDateString();
  $('#az').innerHTML=`<div class="bar"><button onclick="closeCat()">→ رجوع</button><b>${c.t}</b><button onclick="resetCat('${id}')">↺</button></div>`+c.d.map((z,i)=>{const k=id+i+day,n=CNT[k]||0,done=n>=z[2];
-  return `<div class="z ${done?'dn':''}" onclick="tap('${id}',${i})">${z[0]?`<h4>${z[0]}</h4>`:''}<p class="${z[1].length>200?'sm':''}">${z[1]}</p><div class="ct">${z[2]>1?`<span>${n} / ${z[2]}</span>`:`<span>${done?'✓':'اضغط عند القراءة'}</span>`} <button class="shbtn" onclick="event.stopPropagation();shareImage(CATS.find(x=>x.id==='${id}').d[${i}][1],'نجوى')">📤</button></div></div>`}).join('');
+  return `<div class="z ${done?'dn':''}" onclick="tap('${id}',${i})">${z[0]?`<h4>${z[0]}</h4>`:''}<p class="${z[1].length>200?'sm':''}">${z[1]}</p><div class="ct">${z[2]>1?`<span>${n} / ${z[2]}</span>`:`<span>${done?'✓':'اضغط عند القراءة'}</span>`} <button class="shbtn" onclick="event.stopPropagation();shareImage(CATS.find(x=>x.id==='${id}').d[${i}][1],'النجوى')">📤</button></div></div>`}).join('');
  $('#cats').style.display='none';$('#az').style.display='block';window.scrollTo(0,0);window._cat=id}
 function closeCat(){$('#az').style.display='none';$('#cats').style.display='grid'}
 function tap(id,i){const c=CATS.find(x=>x.id===id),k=id+i+new Date().toDateString();if((CNT[k]||0)<c.d[i][2]){CNT[k]=(CNT[k]||0)+1;localStorage.setItem('az_cnt',JSON.stringify(CNT));if(navigator.vibrate)navigator.vibrate(15);const y=scrollY;openCat(id);scrollTo(0,y)}}
@@ -290,8 +290,8 @@ function renderSet2(){const el=$('#cazlist');if(!el)return;const a=custAz();el.i
 function openCust(){const a=custAz();
 $('#az').innerHTML=`<div class="bar"><button onclick="closeCat()">→ رجوع</button><b>أذكاري ❤️</b><span style="width:60px"></span></div>`+a.map((x,i)=>`<div class="z"><p>${x.t}</p><div class="ct"><span>⏰ ${x.tm}</span> <button class="shbtn" onclick="shareCust(${i})">📤</button></div></div>`).join('');
 $('#cats').style.display='none';$('#az').style.display='block';scrollTo(0,0)}
-function shareCust(i){shareImage(custAz()[i].t,'أذكاري — نجوى')}
-function shareOcc(oi,ti){shareImage(EX.occ[oi][1][ti],EX.occ[oi][0]+' — نجوى')}
+function shareCust(i){shareImage(custAz()[i].t,'أذكاري — النجوى')}
+function shareOcc(oi,ti){shareImage(EX.occ[oi][1][ti],EX.occ[oi][0]+' — النجوى')}
 function exportBackup(){const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith('az_'))o[k]=localStorage.getItem(k)}const b=new Blob([JSON.stringify(o)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='rafeeq-backup.json';a.click()}
 function importBackup(ev){const f=ev.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const o=JSON.parse(r.result);for(const k in o)localStorage.setItem(k,o[k]);alertUser('تمت الاستعادة ✅','أُعيدت بياناتك، وسيُعاد تحميل التطبيق.');setTimeout(()=>location.reload(),1500)}catch(e){alertUser('خطأ','الملف غير صالح')}};r.readAsText(f)}
 let EX=null,exLoad=false;
@@ -316,7 +316,7 @@ let lines=wrapLines(x,text,880);
 while(lines.length*(size*1.9)>700&&size>24){size-=4;x.font=size+'px "Noto Naskh Arabic","Traditional Arabic",serif';lines=wrapLines(x,text,880)}
 const lh=size*1.9,y0=520-((lines.length-1)*lh)/2;lines.forEach((l,i)=>x.fillText(l,540,y0+i*lh));
 x.fillStyle='#5eead4';x.font='34px Tahoma,sans-serif';if(ref)x.fillText(ref,540,940);
-x.fillStyle='#9aa3d0';x.font='28px Tahoma,sans-serif';x.fillText('نجوى',540,990);
+x.fillStyle='#9aa3d0';x.font='28px Tahoma,sans-serif';x.fillText('النجوى',540,990);
 c.toBlob(b=>{const f=new File([b],'rafeeq.png',{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f]}).catch(()=>{});else{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='rafeeq.png';a.click()}},'image/png')}catch(e){alertUser('مشاركة','تعذر إنشاء الصورة على هذا الجهاز')}}
 let selA=null;
 function selectAyah(n,i,el){selA=[n,i];document.querySelectorAll('#qread .ay').forEach(e=>e.classList.remove('sel'));el.classList.add('sel');const bar=$('#aybar');
