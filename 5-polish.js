@@ -1,4 +1,4 @@
-/* نجوى — اللمسات الاحترافية: شاشة افتتاحية، خلفيات هندسية، انتقالات، بطاقات مشاركة، ثيمات */
+/* النجوى — اللمسات الاحترافية: شاشة افتتاحية، خلفيات هندسية، انتقالات، بطاقات مشاركة، ثيمات */
 (function(){
 'use strict';
 const $=s=>document.querySelector(s);
@@ -28,14 +28,6 @@ const SFX={
 window.SFX=SFX;
 
 /* ---------- ثيمات ---------- */
-const THEMES={
-  '':'كحلي ليلي (افتراضي)',
-  'light':'نهاري فاتح',
-  'gold':'أخضر وذهبي',
-  'emerald':'زمردي',
-  'ocean':'محيطي',
-  'rose':'وردي'
-};
 const CSS=`
 @keyframes kdSplash{0%{opacity:0;transform:scale(.86)}55%{opacity:1;transform:scale(1.02)}100%{opacity:1;transform:scale(1)}}
 @keyframes kdRing{from{transform:rotate(0)}to{transform:rotate(360deg)}}
@@ -92,35 +84,11 @@ function splash(){
     '<path d="M56 12a38 38 0 1 0 0 76 30 30 0 1 1 0-76Z" fill="url(#kg)"/>'+
     '<path d="M74 30l3 6.6 7 1-5.2 4.9 1.3 7-6.1-3.4-6.1 3.4 1.3-7-5.2-4.9 7-1Z" fill="#f9ecc4"/>'+
     '<circle cx="78" cy="62" r="2.6" fill="#f9ecc4" opacity=".85"/></svg>'+
-    '</div><div class="kdsp-name">نجوى</div><div class="kdsp-sub">أذكار ومواقيت الصلاة</div><div class="kdsp-line"></div></div>';
+    '</div><div class="kdsp-name">النجوى</div><div class="kdsp-sub">أذكار ومواقيت الصلاة</div><div class="kdsp-line"></div></div>';
   document.body.appendChild(d);
   setTimeout(()=>d.classList.add('out'),1450);
   setTimeout(()=>{if(d&&d.parentNode)d.parentNode.removeChild(d)},2000);
 }
-
-/* ---------- الثيمات ---------- */
-function themeCSS(){
-  if($('#npthemes'))return;
-  const s=document.createElement('style');s.id='npthemes';
-  s.textContent=`body.t-emerald{--bg:#062a22;--card:#0c3d31;--border:#17574a;--nav:#093026;--text:#eefaf3;--muted:#96c9b6;--accent:#34d399;--accent2:#e8c873;--heroa:#0c3d31;--herob:#062a22;--herobd:#1f6b57;--ok:#34d399}
-  body.t-emerald .card h3,body.t-emerald .ncinfo b{color:#e8c873}`;
-  document.head.appendChild(s);
-}
-function applyTheme(){
-  const v=localStorage.getItem('az_theme')||'';
-  document.body.className=(v==='ocean'||v==='rose'||v==='gold'||v==='emerald')?'t-'+v:(v==='light'?'light':'');
-  const t=$('#themesel');if(t)t.value=v;
-}
-function buildThemeSelect(){
-  const t=$('#themesel');
-  if(!t)return;
-  const cur=localStorage.getItem('az_theme')||'';
-  t.innerHTML=Object.keys(THEMES).map(k=>'<option value="'+k+'">'+THEMES[k]+'</option>').join('');
-  t.value=cur;
-  t.onchange=()=>{localStorage.setItem('az_theme',t.value);applyTheme();SFX.soft()};
-}
-window.setTheme=function(v){localStorage.setItem('az_theme',v);applyTheme();SFX.soft()};
-window.applyTheme=applyTheme;
 
 /* ---------- انتقالات الصفحات ---------- */
 const _show=window.show;
@@ -171,7 +139,7 @@ async function shareCard(text,ref){
   c.fillStyle='#e8c873';
   c.beginPath();c.arc(0,0,34,0,Math.PI*2);c.globalAlpha=.14;c.fill();c.globalAlpha=1;
   c.font='700 30px "Cairo","Amiri",Tahoma,sans-serif';c.textAlign='center';c.textBaseline='middle';
-  c.fillStyle='#f3dfa6';c.fillText('نجوى',0,1);
+  c.fillStyle='#f3dfa6';c.fillText('النجوى',0,1);
   c.restore();
   if(ref){
     c.font='600 24px "Cairo","Amiri",Tahoma,sans-serif';c.textAlign='center';c.fillStyle='#9fd3bf';
@@ -191,14 +159,14 @@ async function shareCard(text,ref){
   c.strokeStyle='#e8c873';c.globalAlpha=.5;c.lineWidth=2;
   c.beginPath();c.moveTo(W/2-90,H-170);c.lineTo(W/2+90,H-170);c.stroke();c.globalAlpha=1;
   c.font='400 22px "Cairo","Amiri",Tahoma,sans-serif';c.fillStyle='#c8bfa2';
-  c.fillText('نجوى • أذكار ومواقيت الصلاة',W/2,H-120);
+  c.fillText('النجوى • أذكار ومواقيت الصلاة',W/2,H-120);
   const url=cv.toDataURL('image/png');
   const fname='najwa-card-'+Date.now()+'.png';
   const blob=await new Promise(r=>cv.toBlob(r,'image/png'));
   try{
     if(blob&&navigator.canShare&&navigator.share){
       const file=new File([blob],fname,{type:'image/png'});
-      if(navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'نجوى',text:'من تطبيق نجوى'});return}
+      if(navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'النجوى',text:'من تطبيق النجوى'});return}
     }
   }catch(e){}
   const a=document.createElement('a');a.href=url;a.download=fname;a.click();
@@ -229,12 +197,12 @@ window.NP={
   splashOn(v){localStorage.setItem('az_splash_off',v?'0':'1');if(!v)sessionStorage.setItem('az_splash','1');else sessionStorage.removeItem('az_splash')},
   preview(){shareCard('سُبْحَانَ اللَّهِ وَبِحَمْدِهِ، سُبْحَانَ اللَّهِ الْعَظِيمِ','أذكار الصباح')},
   share:shareCard,
-  applyTheme:applyTheme
+  applyTheme:function(){try{if(window.applyTheme)window.applyTheme()}catch(e){}}
 };
 
 /* ---------- تشغيل ---------- */
 function boot(){
-  injectCSS();injectFonts();themeCSS();buildThemeSelect();applyTheme();settingsCard();
+  injectCSS();injectFonts();settingsCard();
   if(localStorage.getItem('az_splash_off')!=='1')splash();
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
