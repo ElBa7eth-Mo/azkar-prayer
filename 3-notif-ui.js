@@ -1,4 +1,4 @@
-/* نجوى — مركز التنبيهات (الواجهة) */
+/* النجوى — مركز التنبيهات (الواجهة) */
 (function(){
 'use strict';
 const $=s=>document.querySelector(s);
@@ -16,6 +16,7 @@ const CSS=`
 .ncnext{margin-top:12px;border-top:1px solid var(--herobd);padding-top:10px}
 .ncnext .nn{display:flex;justify-content:space-between;font-size:14px;padding:4px 0;opacity:.92}
 .ncnext .nn b{color:var(--accent);direction:ltr;font-family:Tahoma,sans-serif}
+.ncwarn.ok{border-inline-start-color:#2ecc71}
 .ncwarn{background:var(--card);border:1px solid var(--border);border-inline-start:4px solid var(--accent);border-radius:14px;padding:12px 14px;font-size:13.5px;line-height:1.8;margin:12px 0}
 .ncc{background:var(--card);border:1px solid var(--border);border-radius:18px;margin:10px 0;overflow:hidden}
 .ncc[open]{border-color:var(--herobd);box-shadow:0 6px 24px #0002}
@@ -87,7 +88,16 @@ function daysLabel(it){
   if(!Array.isArray(it.days)||it.days.length===0||it.days.length===7)return 'كل يوم';
   return it.days.slice().sort().map(d=>DAYF[d]).join('، ');
 }
+/* داخل تطبيق أندرويد: التنبيهات من نظام الموبايل نفسه */
+function NAT(){try{return !!(window.NajwaNative&&window.NajwaNative.setAlerts)}catch(e){return false}}
+function NATmode(){try{return String(window.NajwaNative.mode()||'exact')}catch(e){return 'exact'}}
+function NATperm(){try{return String(window.NajwaNative.notifState()||'granted')}catch(e){return 'granted'}}
 function permHTML(){
+  if(NAT()){
+    if(NATperm()==='denied')return '<button class="shbtn" data-act="perm">اسمح بإشعارات أندرويد</button>';
+    if(NATmode()==='inexact')return '<button class="shbtn" data-act="exact">حسّن دقة المواعيد</button>';
+    return '';
+  }
   if(!('Notification'in window))return '<span class="chip no">المتصفح لا يدعم إشعارات النظام</span>';
   const p=Notification.permission;
   if(p==='granted')return '<span class="chip ok">إشعارات النظام: مفعّلة ✅</span>';
@@ -204,9 +214,13 @@ function render(){
   const n=N();
   let h='<div class="nchero"><div class="nt">🔔 مركز التنبيهات</div><div class="ns">كل تنبيهاتك في مكان واحد: وقتها، صوتها، وإيقافها متى تشاء</div>';
   h+='<div class="ncbig"><b>كل التنبيهات</b>'+sw('master',n.master,'master')+'</div>';
-  h+='<div class="ncperm">'+permHTML()+'</div>';
-  h+='<div class="ncnext"><div class="nsub" style="margin-top:0">القادم</div>'+nextHTML()+'</div></div>';
-  h+='<div class="ncwarn">⚡ التنبيهات بتوصل والتطبيق <b>مفتوح</b> أو شغّال في الخلفية. لو قفلت التطبيق خالص، أندرويد ممكن يوقف التنبيه — نجوى هيسجّل أي تنبيه فاتك ويعرضه أول ما تفتح التطبيق.</div>';
+  const ph=permHTML();
+  if(ph)h+='<div class="ncperm">'+ph+'</div>';
+  h+='<div class="ncnext"><div class="nsub" style="margin-top:0">القادم</div>'+nextHTML()+'</div>';
+  h+='<div style="margin-top:12px"><button class="ncbtn" data-act="test" data-val="prayer">🔔 جرّب تنبيه الصلاة (أذان)</button></div></div>';
+  if(!NAT()&&(!('Notification'in window)||Notification.permission!=='granted')){
+    h+='<div class="ncwarn">⚡ التنبيهات بتوصل والتطبيق <b>مفتوح</b> أو شغّال في الخلفية. لو قفلت التطبيق خالص، أندرويد ممكن يوقف التنبيه — النجوى هيسجّل أي تنبيه فاتك ويعرضه أول ما تفتح التطبيق.</div>';
+  }
   h+=catCard('prayer','🕌','تنبيهات الصلوات',prayerSub(),C('prayer').on,prayerBody(),op.has('prayer'));
   h+=catCard('azkar','📿','تنبيهات الأذكار',azkarSub(),C('azkar').on,azkarBody(),op.has('azkar'));
   h+=catCard('quran','📖','تذكيرات القرآن',quranSub(),C('quran').on,quranBody(),op.has('quran'));
@@ -238,6 +252,11 @@ function onSw(el){
   render();
 }
 async function askPerm(){
+  if(NAT()){
+    if(NATperm()==='denied'){try{window.NajwaNative.askNotif()}catch(e){}NC.banner('إشعارات أندرويد','لو الإشعارات مقفولة، اسمح بها من نافذة الإعدادات اللي هتفتح.');return}
+    if(NATmode()==='inexact'){try{window.NajwaNative.askExact()}catch(e){}NC.banner('دقة المواعيد','لو الموبايل سألك تسمح بالمنبهات الدقيقة، اسمح — كده التنبيه ييجي في وقته بالثانية.');return}
+    NC.banner('إشعارات النظام مفعّلة ✅','التنبيهات جاية من نظام أندرويد وبتوصل والتطبيق مقفول.');return;
+  }
   if(!('Notification'in window)){NC.banner('غير مدعوم','متصفحك لا يدعم إشعارات النظام، لكن التنبيه هيظهر جوّه التطبيق.');return}
   try{
     const p=await Notification.requestPermission();
@@ -258,8 +277,12 @@ function click(e){
     case 'pre':NC.set('cats.prayer.pre',+val);render();break
     case 'opre':NC.set('cats.occ.pre',+val);render();break
     case 'muezzin':break
-    case 'test':NC.test(val);break
+    case 'test':
+      NC.test(val);
+      if(NAT()&&window.__najwaTest)setTimeout(()=>{try{window.__najwaTest(val)}catch(e){}},300);
+      break
     case 'perm':case 'perm2':askPerm();break
+    case 'exact':try{window.NajwaNative.askExact()}catch(e){}NC.banner('دقة المواعيد','اسمح بالمنبهات الدقيقة من الإعدادات اللي هتفتح عشان التنبيه ييجي في وقته.');break
     case 'beep':NC.beep(+n.tone);break
     case 'kids':if(window.KIDS)KIDS.open();break
     case 'clearmissed':try{localStorage.removeItem('az_nc_missed')}catch(e2){}render();break
@@ -297,6 +320,7 @@ window.NCUI={render:render,onSw:onSw,askPerm:askPerm};
 window.renderSet=render;
 const _show=window.show;
 window.show=function(p){if(typeof _show==='function')_show(p);if(p==='set')render()};
+document.addEventListener('najwa-native',()=>{try{if($('#ncroot')&&$('#ncroot').innerHTML)render()}catch(e){}});
 document.addEventListener('nc-fired',()=>{if($('#ncroot')&&$('#p-set')&&$('#p-set').style.display!=='none'&&!busy())render()});
 function boot(){injectCSS();render()}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
