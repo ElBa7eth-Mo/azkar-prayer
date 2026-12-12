@@ -1,4 +1,4 @@
-/* نجوى — وضع الأطفال 🧸 */
+/* النجوى — وضع الأطفال 🧸 */
 (function(){
 'use strict';
 const $=s=>document.querySelector(s);
@@ -105,7 +105,7 @@ function render(){
   if(!root){root=document.createElement('div');root.id='kidroot';document.body.appendChild(root)}
   const s=kidState(),day=s.day===todayKey()?s:{azkar:[],salah:[],tasbeeh:0};
   const nx=nextPrayer();
-  let h='<div class="kd-top"><div class="kd-logo"><span class="em">🧸</span><div><b>نجوى للأطفال</b><small>أذكار وسور ومواعيد الصلاة</small></div></div><div class="kd-stars">⭐ '+toAr(stars())+' نجمة</div></div>';
+  let h='<div class="kd-top"><div class="kd-logo"><span class="em">🧸</span><div><b>النجوى للأطفال</b><small>أذكار وسور ومواعيد الصلاة</small></div></div><div class="kd-stars">⭐ '+toAr(stars())+' نجمة</div></div>';
   h+='<button class="kd-exit" id="kdexit"><i></i><b>خروج (اضغط مطوّلًا)</b></button>';
   h+='<div class="kd-hello">أهلًا يا بطل 👋</div><div class="kd-sub">اقرأ ذكر، صلّي في وقتك، واجمع النجوم ⭐</div>';
   if(nx){
