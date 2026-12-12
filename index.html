@@ -57,7 +57,19 @@ body.t-gold{--bg:#0a1f1a;--card:#124236;--border:#1f5a49;--nav:#0e2d27;--text:#f
 #tafbox{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;z-index:70;padding:16px}
 .tafcard{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:18px;max-width:560px;max-height:80vh;overflow:auto}
 .tafcard p{font-size:17px;line-height:2}
+/* ---- الثيمات: مصدر واحد لكل الألوان ---- */
+body.t-emerald{--bg:#062a22;--card:#0c3d31;--border:#17574a;--nav:#093026;--text:#eefaf3;--muted:#96c9b6;--accent:#34d399;--accent2:#e8c873;--heroa:#0c3d31;--herob:#062a22;--herobd:#1f6b57;--ok:#34d399}
+body.t-emerald .card h3{color:#e8c873}
+.thchips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 14px}
+.thchip{flex:1 1 30%;min-width:98px;display:flex;align-items:center;gap:8px;padding:10px;border-radius:14px;border:1.5px solid var(--border);background:var(--card);color:var(--text);font:inherit;font-size:14px;cursor:pointer;text-align:start}
+.thchip i{width:18px;height:18px;border-radius:50%;display:block;border:1px solid #ffffff33;flex:0 0 auto}
+.thchip.on{border-color:var(--accent);box-shadow:inset 0 0 0 2px var(--accent)}
+.thchip.on:after{content:'✓';color:var(--accent);font-weight:700;margin-inline-start:auto}
+.lgchips{display:flex;gap:8px;margin:6px 0 8px}
+.lgchip{flex:1;padding:12px;border-radius:14px;border:1.5px solid var(--border);background:var(--card);color:var(--text);font:inherit;font-size:17px;font-weight:700;cursor:pointer}
+.lgchip.on{border-color:var(--accent);color:var(--accent);box-shadow:inset 0 0 0 2px var(--accent)}
 </style></head><body>
+<script>/* السمة تُطبَّق قبل أول رسم للصفحة */try{var _t=localStorage.getItem('az_theme')||'';if(_t)document.body.classList.add(_t==='light'?'light':'t-'+_t)}catch(e){}</script>
 <div id="ban"></div>
 <div class="wrap">
 <div class="pg" id="p-home" style="display:block"><div class="hero"><div style="font-size:22px;font-weight:700;color:var(--accent);margin-bottom:2px">النجوى</div><div style="font-size:12px;opacity:.72;margin-bottom:8px;letter-spacing:.5px">أذكار ومواقيت الصلاة</div><div id="hdate"></div><div id="city"></div><div id="nx"></div><div id="cd">--:--:--</div><div id="pl"></div></div>
@@ -75,9 +87,11 @@ body.t-gold{--bg:#0a1f1a;--card:#124236;--border:#1f5a49;--nav:#0e2d27;--text:#f
 <div class="pg" id="p-q"><div class="card" style="text-align:center"><h3>اتجاه القبلة</h3><div id="qc"><div id="qa"></div></div><div id="qd" style="font-size:22px"></div><p class="note" id="qn"></p><button class="btn" onclick="compass()">تشغيل البوصلة</button><button class="btn alt" onclick="camQibla()">📷 القبلة بالكاميرا</button><video id="qcam" playsinline autoplay style="display:none;width:100%;border-radius:14px;margin-top:10px"></video><button class="btn alt" onclick="nearestMosque()">🕌 أقرب مسجد إليّ</button><button class="btn alt" onclick="locate()">تحديد موقعي</button></div></div>
 <div class="pg" id="p-set"><div id="setb" style="display:none"></div><div id="ncroot"></div>
 <div class="card"><h3>المظهر واللغة 🎨</h3>
-<label class="row">السمة <select id="themesel" onchange="setTheme(this.value)"><option value="">نيلي ليلي (افتراضي)</option><option value="light">نهاري فاتح</option><option value="ocean">محيطي</option><option value="rose">وردي</option><option value="gold">أخضر وذهبي</option></select></label>
-<label class="row">اللغة <select id="langsel" onchange="localStorage.setItem('az_lang',this.value);applyLang();renderHome()"><option value="">العربية</option><option value="en">English</option></select></label>
-<p class="note">الإنجليزية تغطي القوائم الرئيسية حاليًا.</p></div>
+<div class="row" style="border:0;padding-bottom:0"><span>السمة</span><span class="note" id="thnow" style="margin:0"></span></div>
+<div class="thchips" id="thchips"></div>
+<div class="row" style="border:0;padding-bottom:0"><span>اللغة</span></div>
+<div class="lgchips" id="lgchips"><button class="lgchip" data-l="" onclick="setLang('')">العربية</button><button class="lgchip" data-l="en" onclick="setLang('en')">English</button></div>
+<p class="note">الإنجليزية تغطي الشاشات الرئيسية: مواقيت الصلاة، الأذكار، فهرس القرآن، المسبحة، القبلة، الإعدادات. نصوص الأذكار والقرآن والأحاديث تبقى عربية.</p></div>
 <div class="card"><h3>النسخ الاحتياطي 💾</h3><p class="note">احفظ سجلّك وإعداداتك في ملف، أو استعدها.</p><button class="btn" onclick="exportBackup()">تنزيل نسخة احتياطية</button><label class="btn alt" style="display:block;text-align:center;cursor:pointer">استعادة من ملف<input type="file" accept=".json" style="display:none" onchange="importBackup(event)"></label></div></div>
 </div>
 <div id="aybar"></div><div id="tafbox"></div>
@@ -240,14 +254,31 @@ let dip;addEventListener('beforeinstallprompt',e=>{e.preventDefault();dip=e;$('#
 function install(){if(dip){dip.prompt();dip=null;$('#inst').style.display='none'}}
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 const HMONTHS=['محرم','صفر','ربيع الأول','ربيع الآخر','جمادى الأولى','جمادى الآخرة','رجب','شعبان','رمضان','شوال','ذو القعدة','ذو الحجة'];
-function setTheme(v){localStorage.setItem('az_theme',v);applyTheme()}
-function applyTheme(){const v=localStorage.getItem('az_theme')||'';document.body.className=(v==='ocean'||v==='rose'||v==='gold')?'t-'+v:(v==='light'?'light':'');const t=$('#themesel');if(t)t.value=v}
-function toggleTheme(){setTheme(localStorage.getItem('az_theme')==='light'?'':'light')}
+const THEMES=[['','نيلي ليلي','#0f1226'],['light','نهاري','#f4f6ff'],['gold','أخضر وذهبي','#0a1f1a'],['emerald','زمردي','#062a22'],['ocean','محيطي','#04121f'],['rose','وردي','#1f0f1e']];
+const THEME_CLASSES=['light','t-gold','t-emerald','t-ocean','t-rose'];
+function themeClass(v){return !v?'':(v==='light'?'light':'t-'+v)}
+function applyTheme(){const v=localStorage.getItem('az_theme')||'';const cls=themeClass(v);
+THEME_CLASSES.forEach(c=>document.body.classList.remove(c));
+if(cls)document.body.classList.add(cls);
+try{const m=document.querySelector('meta[name="theme-color"]');const bg=getComputedStyle(document.body).getPropertyValue('--bg').trim();if(m&&bg)m.setAttribute('content',bg)}catch(e){}
+document.querySelectorAll('#thchips .thchip').forEach(b=>b.classList.toggle('on',(b.dataset.t||'')===v));
+const now=$('#thnow');if(now){const th=THEMES.find(x=>x[0]===v);now.textContent=th?th[1]:''}}
+function setTheme(v){try{localStorage.setItem('az_theme',v||'')}catch(e){}applyTheme();try{if(window.SFX&&SFX.soft)SFX.soft()}catch(e){}}
+function toggleTheme(){setTheme((localStorage.getItem('az_theme')||'')==='light'?'':'light')}
+function buildThemeChips(){const h=$('#thchips');if(!h)return;
+h.innerHTML=THEMES.map(t=>'<button class="thchip" data-t="'+t[0]+'" onclick="setTheme(this.dataset.t)"><i style="background:'+t[2]+'"></i><span>'+t[1]+'</span></button>').join('');
+applyTheme()}
+function setLang(v){try{localStorage.setItem('az_lang',v||'')}catch(e){}
+applyLang();
+document.querySelectorAll('#lgchips .lgchip').forEach(b=>b.classList.toggle('on',(b.dataset.l||'')===(v||'')));
+try{renderHome()}catch(e){}
+try{renderCats()}catch(e){}
+try{renderSet2()}catch(e){}
+try{renderQIndex()}catch(e){}
+try{if(window.NCUI&&NCUI.render)NCUI.render()}catch(e){}}
 const LEN={home:'Prayer',az:'Azkar',quran:'Quran',ts:'Tasbih',q:'Qibla',set:'Alerts'};
 const LAR={home:'الصلاة',az:'الأذكار',quran:'القرآن',ts:'المسبحة',q:'القبلة',set:'التنبيهات'};
-function applyLang(){const en=localStorage.getItem('az_lang')==='en';const ls=$('#langsel');if(ls)ls.value=en?'en':'';
-PN=en?{fajr:'Fajr',sunrise:'Sunrise',dhuhr:'Dhuhr',asr:'Asr',maghrib:'Maghrib',isha:'Isha'}:{fajr:'الفجر',sunrise:'الشروق',dhuhr:'الظهر',asr:'العصر',maghrib:'المغرب',isha:'العشاء'};
-document.querySelectorAll('nav button').forEach(b=>{const k=b.dataset.p;const n=b.childNodes[b.childNodes.length-1];if(k&&n)n.nodeValue=(en?LEN:LAR)[k]})}
+function applyLang(){if(window.__applyLang)window.__applyLang()}
 function hijriParts(){try{const p=new Intl.DateTimeFormat('en-u-ca-islamic-umalqura',{day:'numeric',month:'numeric',year:'numeric'}).formatToParts(new Date());const g=t=>+p.find(x=>x.type===t).value;return{d:g('day'),m:g('month'),y:g('year')}}catch(e){return{d:0,m:0,y:0}}}
 function occasion(hp){const d=hp.d,m=hp.m;
 if(m===9)return['شهر رمضان المبارك 🌙','تقبل الله صيامكم وقيامكم'];
@@ -413,10 +444,11 @@ if(n!==1&&n!==9)h+=`<div class="qhead">${window.BASMALA}</div>`;
 h+=`<div id="qread" style="font-size:${qfs()}px">`+s.ayahs.map((t,i)=>`${t} <span class="an ay" data-i="${i+1}" onclick="selectAyah(${n},${i+1},this)">﴿${toAr(i+1)}﴾</span>`).join(' ')+'</div>';
 h+='<div class="qnav">'+(n>1?`<button class="btn alt" onclick="openSurah(${n-1})">‹ السورة السابقة</button>`:'')+(n<114?`<button class="btn alt" onclick="openSurah(${n+1})">السورة التالية ›</button>`:'')+'</div>';
 $('#qroot').innerHTML=h;scrollTo(0,0)}
-applyTheme();applyLang();if(S.rem.fast===undefined){S.rem.fast=1;save()}renderCats();renderSet();renderSet2();renderAdhanSet();renderQibla();renderTs();loadQuran();tick();setInterval(tick,1000);
+buildThemeChips();applyTheme();applyLang();if(S.rem.fast===undefined){S.rem.fast=1;save()}renderCats();renderSet();renderSet2();renderAdhanSet();renderQibla();renderTs();loadQuran();tick();setInterval(tick,1000);
 </script>
-<script src="7-notif.js?v=1"></script>
-<script src="3-notif-ui.js?v=1"></script>
-<script src="4-kids.js?v=1"></script>
-<script src="5-polish.js?v=1"></script>
+<script src="7-notif.js?v=2"></script>
+<script src="3-notif-ui.js?v=2"></script>
+<script src="4-kids.js?v=2"></script>
+<script src="5-polish.js?v=2"></script>
+<script src="8-i18n.js?v=2"></script>
 </body></html>
