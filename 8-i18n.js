@@ -10,7 +10,7 @@
     'القبلة': 'Qibla', 'التنبيهات': 'Alerts',
     /* الرئيسية */
     'أذكار ومواقيت الصلاة': 'Azkar and prayer times',
-    'ثبّت النجوى على موبايلك': 'Install النجوى on your phone',
+    'ثبّت النجوى على موبايلك': 'Install Najwa on your phone',
     'وضع الأطفال': 'Kids mode',
     'افتح وضع الأطفال': 'Open kids mode',
     'وردك اليوم 🌿': 'Your wird today 🌿',
