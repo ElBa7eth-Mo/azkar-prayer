@@ -1,4 +1,4 @@
-/* نجوى — مركز التنبيهات (المحرّك) */
+/* النجوى — مركز التنبيهات (المحرّك) */
 (function(){
 'use strict';
 const LS='az_nc', LSF='az_nc_fired';
@@ -94,6 +94,14 @@ function upcoming(){
 function nextOcc(n){return upcoming().filter(o=>o.i>0).slice(0,n||3)}
 
 /* ---------- بناء قائمة التنبيهات ---------- */
+/* حديث ثابت في فضل كل صلاة — اللفظ من الصحيحين كما هو، والمصدر مكتوب */
+const HAD={
+  fajr:'قال رسول الله ﷺ: «مَنْ صَلَّى الصُّبْحَ فَهُوَ فِي ذِمَّةِ اللَّهِ» — رواه مسلم (657)',
+  dhuhr:'قال رسول الله ﷺ: «إِذَا اشْتَدَّ الْحَرُّ فَأَبْرِدُوا بِالصَّلَاةِ، فَإِنَّ شِدَّةَ الْحَرِّ مِنْ فَيْحِ جَهَنَّمَ» — رواه البخاري (536)',
+  asr:'قال رسول الله ﷺ: «مَنْ تَرَكَ صَلَاةَ الْعَصْرِ حَبِطَ عَمَلُهُ» — رواه البخاري (594)',
+  maghrib:'قال رسول الله ﷺ: «إِذَا صَلَّيْتُمُ الْمَغْرِبَ فَإِنَّهُ وَقْتٌ إِلَى أَنْ يَسْقُطَ الشَّفَقُ» — رواه مسلم (612)',
+  isha:'قال رسول الله ﷺ: «مَنْ صَلَّى الْعِشَاءَ فِي جَمَاعَةٍ فَكَأَنَّمَا قَامَ نِصْفَ اللَّيْلِ» — رواه مسلم (656)'
+};
 function prayerKeys(){return ['fajr','dhuhr','asr','maghrib','isha']}
 function alertsFor(off){
   const day=new Date();day.setDate(day.getDate()+off);
@@ -104,7 +112,7 @@ function alertsFor(off){
       if(!c.prayer.per[k])continue;
       const pre=+c.prayer.pre||0;
       if(pre>0)out.push({key:'prayer:'+k+':pre:'+dk,cat:'prayer',at:new Date(T[k].getTime()-pre*6e4),title:'باقي '+toAr(pre)+' دقيقة على '+PN[k],body:'استعد للصلاة 🤍'});
-      out.push({key:'prayer:'+k+':'+dk,cat:'prayer',at:T[k],title:'حان وقت صلاة '+PN[k],body:'قم إلى الصلاة، ولا تنسَ أذكار ما بعد الصلاة',adhan:true});
+      out.push({key:'prayer:'+k+':'+dk,cat:'prayer',at:T[k],title:'حان وقت صلاة '+PN[k],body:'قم إلى الصلاة، ولا تنسَ أذكار ما بعد الصلاة'+(HAD[k]?'\n'+HAD[k]:''),adhan:true,hadith:HAD[k]||''});
     }
   }
   if(c.azkar.on){
@@ -260,7 +268,7 @@ function catchUp(){
 function test(cat){
   const c=N.cats[cat]||{};
   const titles={prayer:'تجربة: تنبيه صلاة',azkar:'تجربة: تنبيه أذكار',quran:'تجربة: تذكير قرآن',personal:'تجربة: تذكير شخصي',occ:'تجربة: تنبيه مناسبة'};
-  const a={key:'test:'+cat+':'+Date.now(),cat:cat,at:new Date(),title:titles[cat]||'تجربة تنبيه',body:'هكذا سيظهر التنبيه في تطبيق نجوى'};
+  const a={key:'test:'+cat+':'+Date.now(),cat:cat,at:new Date(),title:titles[cat]||'تجربة تنبيه',body:'هكذا سيظهر التنبيه في تطبيق النجوى'};
   banner(a.title,a.body);
   if(N.sound&&c.sound!==false)beep(N.tone);
   buzz(cat);
@@ -271,6 +279,7 @@ window.NC={
   seen:seen,markSeen:markSeen,
   get N(){return N},
   DEF:DEF,save:saveN,uid:uid,
+  HAD:HAD,
   alerts:alerts,alertsFor:alertsFor,nextUp:nextUp,upcoming:upcoming,nextOcc:nextOcc,
   fire:fire,test:test,tick:tickNC,missed:missed,catchUp:catchUp,
   beep:beep,notify:notify,banner:banner,markFired:markFired,wasFired:wasFired,
