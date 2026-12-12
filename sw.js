@@ -1,10 +1,10 @@
 /* نجوى — service worker
    The app shell is index.html, the full build with the notifications
    centre, kids mode and visual polish (1-index.html kept identical). */
-const C='azkar-v10';
+const C='azkar-v11';
 const SHELL='./1-index.html';
 const CORE=['./',SHELL,'./manifest.json?v=2','./icon-192.png','./icon-512.png',
-  './7-notif.js','./3-notif-ui.js','./4-kids.js','./5-polish.js'];
+  './7-notif.js?v=2','./3-notif-ui.js?v=2','./4-kids.js?v=2','./5-polish.js?v=2','./8-i18n.js?v=2'];
 const BIG=['./quran-data.js','./tafsir-data.js','./extras-data.js'];
 const MAP={'/notif.js':'./7-notif.js','/notif-ui.js':'./3-notif-ui.js',
   '/kids.js':'./4-kids.js','/polish.js':'./5-polish.js'};
