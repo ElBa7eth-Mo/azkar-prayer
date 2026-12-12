@@ -68,6 +68,7 @@ body.t-emerald .card h3{color:#e8c873}
 .lgchips{display:flex;gap:8px;margin:6px 0 8px}
 .lgchip{flex:1;padding:12px;border-radius:14px;border:1.5px solid var(--border);background:var(--card);color:var(--text);font:inherit;font-size:17px;font-weight:700;cursor:pointer}
 .lgchip.on{border-color:var(--accent);color:var(--accent);box-shadow:inset 0 0 0 2px var(--accent)}
+.bkbox{width:100%;min-height:74px;margin:8px 0;padding:10px;border-radius:12px;border:1px solid var(--border);background:var(--nav);color:var(--text);font:inherit;font-size:13px;direction:ltr;text-align:left}
 </style></head><body>
 <script>/* السمة تُطبَّق قبل أول رسم للصفحة */try{var _t=localStorage.getItem('az_theme')||'';if(_t)document.body.classList.add(_t==='light'?'light':'t-'+_t)}catch(e){}</script>
 <div id="ban"></div>
@@ -92,7 +93,7 @@ body.t-emerald .card h3{color:#e8c873}
 <div class="row" style="border:0;padding-bottom:0"><span>اللغة</span></div>
 <div class="lgchips" id="lgchips"><button class="lgchip" data-l="" onclick="setLang('')">العربية</button><button class="lgchip" data-l="en" onclick="setLang('en')">English</button></div>
 <p class="note">الإنجليزية تغطي الشاشات الرئيسية: مواقيت الصلاة، الأذكار، فهرس القرآن، المسبحة، القبلة، الإعدادات. نصوص الأذكار والقرآن والأحاديث تبقى عربية.</p></div>
-<div class="card"><h3>النسخ الاحتياطي 💾</h3><p class="note">احفظ سجلّك وإعداداتك في ملف، أو استعدها.</p><button class="btn" onclick="exportBackup()">تنزيل نسخة احتياطية</button><label class="btn alt" style="display:block;text-align:center;cursor:pointer">استعادة من ملف<input type="file" accept=".json" style="display:none" onchange="importBackup(event)"></label></div></div>
+<div class="card"><h3>النسخ الاحتياطي 💾</h3><p class="note">احفظ سجلّك وإعداداتك: اضغط «انسخ نسخة احتياطية» والصق النص في ملاحظة أو ابعتھا لنفسك على واتساب. وبعد أي تثبيت جديد الصقھا في الخانة تحت واضغط «استعادة من النص».</p><button class="btn" onclick="exportBackup()">انسخ نسخة احتياطية 📋</button><textarea id="bkbox" class="bkbox" placeholder="الصق النسخة الاحتياطية هنا ثم اضغط استعادة…"></textarea><button class="btn alt" onclick="importBackupText()">استعادة من النص</button><label class="btn alt" style="display:block;text-align:center;cursor:pointer">استعادة من ملف<input type="file" accept=".json" style="display:none" onchange="importBackup(event)"></label></div></div>
 </div>
 <div id="aybar"></div><div id="tafbox"></div>
 <nav><button class="on" data-p="home" onclick="show('home')"><b>🕌</b>الصلاة</button><button data-p="az" onclick="show('az')"><b>📿</b>الأذكار</button><button data-p="quran" onclick="show('quran')"><b>📖</b>القرآن</button><button data-p="ts" onclick="show('ts')"><b>🔢</b>المسبحة</button><button data-p="q" onclick="show('q')"><b>🧭</b>القبلة</button><button data-p="set" onclick="show('set')"><b>🔔</b>التنبيهات</button></nav>
@@ -321,42 +322,27 @@ $('#az').innerHTML=`<div class="bar"><button onclick="closeCat()">→ رجوع</
 $('#cats').style.display='none';$('#az').style.display='block';scrollTo(0,0)}
 function shareCust(i){shareImage(custAz()[i].t,'أذكاري — النجوى')}
 function shareOcc(oi,ti){shareImage(EX.occ[oi][1][ti],EX.occ[oi][0]+' — النجوى')}
-function exportBackup(){const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith('az_'))o[k]=localStorage.getItem(k)}const b=new Blob([JSON.stringify(o)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='rafeeq-backup.json';a.click()}
+function backupJSON(){const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.indexOf('az_')===0)o[k]=localStorage.getItem(k)}return JSON.stringify(o)}
+function backupDone(){alertUser('النسخة جاهزة ✅','اتنسخت. الصقها في ملاحظة أو ابعتھا لنفسك على واتساب، وبعد ما تثبّت التطبيق من جديد ارجع هنا والصقها في الخانة واضغط «استعادة من النص».')}
+function backupInBox(json){const el=document.getElementById('bkbox');if(el){el.value=json;el.focus();el.select()}alertUser('النسخة جاهزة ✅','النص ظاهر في الخانة تحت. انسخه كله واحفظه بره التطبيق.')}
+function exportBackup(){
+ const json=backupJSON();
+ try{if(window.NajwaNative&&window.NajwaNative.saveBackup){const r=String(window.NajwaNative.saveBackup(json)||'');if(r.indexOf('ok')===0){alertUser('اتحفظت في ملف ✅',r.slice(3)||'');return}}}catch(e){}
+ const box=()=>backupInBox(json);
+ try{
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(json).then(backupDone,box);return}
+ }catch(e){}
+ try{const t=document.createElement('textarea');t.value=json;t.style.position='fixed';t.style.opacity='0';document.body.appendChild(t);t.select();const ok=document.execCommand('copy');t.remove();if(ok){backupDone();return}}catch(e){}
+ box();
+}
+function importBackupText(){
+ const el=document.getElementById('bkbox');const v=((el&&el.value)||'').trim();
+ if(!v)return alertUser('مفيش نص','الصق النسخة الاحتياطية في الخانة الأول.');
+ try{const o=JSON.parse(v);let n=0;for(const k in o){if(k.indexOf('az_')===0){localStorage.setItem(k,o[k]);n++}}if(!n)throw 0;
+  alertUser('تمت الاستعادة ✅','رجعنا '+n+' إعداد. هيعيد التطبيق تحميل نفسه.');setTimeout(()=>location.reload(),1500);
+ }catch(e){alertUser('خطأ','النص ده مش نسخة احتياطية صحيحة من التطبيق.')}
+}
 function importBackup(ev){const f=ev.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const o=JSON.parse(r.result);for(const k in o)localStorage.setItem(k,o[k]);alertUser('تمت الاستعادة ✅','أُعيدت بياناتك، وسيُعاد تحميل التطبيق.');setTimeout(()=>location.reload(),1500)}catch(e){alertUser('خطأ','الملف غير صالح')}};r.readAsText(f)}
-let EX=null,exLoad=false;
-function loadExtras(cb){if(EX){cb();return}if(exLoad)return;exLoad=true;let s=document.createElement('script');s.src='extras-data.js';s.onload=()=>{EX=window.EXTRAS;cb()};document.head.appendChild(s)}
-function openExtra(kind){const e=EX;let h='';
-if(kind==='asma')h=`<div class="bar"><button onclick="closeCat()">→ رجوع</button><b>أسماء الله الحسنى</b><span style="width:60px"></span></div>`+e.asma.map((a,i)=>`<div class="z"><h4>${toAr(i+1)}. ${a[0]}</h4><p class="sm">${a[1]}</p></div>`).join('');
-if(kind==='tajweed')h=`<div class="bar"><button onclick="closeCat()">→ رجوع</button><b>أحكام التجويد</b><span style="width:60px"></span></div>`+e.tajweed.map(t=>`<div class="z"><h4>${t[0]}</h4><p class="sm">${t[1]}</p><p style="color:var(--accent)">مثال من المصحف: ${t[2]}</p></div>`).join('');
-if(kind==='occ')h=`<div class="bar"><button onclick="closeCat()">→ رجوع</button><b>أدعية المناسبات</b><span style="width:60px"></span></div>`+e.occ.map((o,oi)=>`<div class="card"><h3>${o[0]}</h3>`+o[1].map((t,ti)=>`<div class="z"><p class="sm">${t}</p><div class="ct"><button class="shbtn" onclick="shareOcc(${oi},${ti})">📤 مشاركة</button></div></div>`).join('')+'</div>').join('');
-if(kind==='stories')h=`<div class="bar"><button onclick="closeCat()">→ رجوع</button><b>قصص الأنبياء</b><span style="width:60px"></span></div>`+e.stories.map((s,i)=>`<div class="qs" onclick="openStory(${i})"><span class="num">${toAr(i+1)}</span><div style="flex:1"><b>${s.name}</b><small>${s.summary}</small></div></div>`).join('');
-$('#az').innerHTML=h;$('#cats').style.display='none';$('#az').style.display='block';scrollTo(0,0)}
-function openStory(i){const s=EX.stories[i];
-$('#az').innerHTML=`<div class="bar"><button onclick="openExtra('stories')">→ رجوع</button><b>${s.name}</b><span style="width:60px"></span></div><div class="card"><p class="note" style="opacity:1">${s.summary}</p></div>`+s.secs.map(sc=>`<div class="z"><h4>${sc[0]}</h4><p class="sm" style="user-select:text">${sc[1]}</p></div>`).join('')+'<p class="note">قصص موجزة من مصادر مفتوحة للتدبر؛ للتوسع راجع كتب قصص الأنبياء المعتمدة.</p>'}
-
-function wrapLines(x,text,maxW){const words=text.split(' '),lines=[];let cur='';for(const w of words){const t=cur?cur+' '+w:w;if(x.measureText(t).width>maxW&&cur){lines.push(cur);cur=w}else cur=t}if(cur)lines.push(cur);return lines}
-function shareImage(text,ref){try{
-const c=document.createElement('canvas');c.width=1080;c.height=1080;const x=c.getContext('2d');
-const g=x.createLinearGradient(0,0,1080,1080);g.addColorStop(0,'#1c2150');g.addColorStop(1,'#0f1226');x.fillStyle=g;x.fillRect(0,0,1080,1080);
-x.strokeStyle='#5eead4';x.lineWidth=6;x.strokeRect(36,36,1008,1008);
-x.textAlign='center';x.direction='rtl';
-let size=text.length>140?40:56;x.font=size+'px "Noto Naskh Arabic","Traditional Arabic",serif';x.fillStyle='#eef0ff';
-let lines=wrapLines(x,text,880);
-while(lines.length*(size*1.9)>700&&size>24){size-=4;x.font=size+'px "Noto Naskh Arabic","Traditional Arabic",serif';lines=wrapLines(x,text,880)}
-const lh=size*1.9,y0=520-((lines.length-1)*lh)/2;lines.forEach((l,i)=>x.fillText(l,540,y0+i*lh));
-x.fillStyle='#5eead4';x.font='34px Tahoma,sans-serif';if(ref)x.fillText(ref,540,940);
-x.fillStyle='#9aa3d0';x.font='28px Tahoma,sans-serif';x.fillText('النجوى',540,990);
-c.toBlob(b=>{const f=new File([b],'rafeeq.png',{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f]}).catch(()=>{});else{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='rafeeq.png';a.click()}},'image/png')}catch(e){alertUser('مشاركة','تعذر إنشاء الصورة على هذا الجهاز')}}
-let selA=null;
-function selectAyah(n,i,el){selA=[n,i];document.querySelectorAll('#qread .ay').forEach(e=>e.classList.remove('sel'));el.classList.add('sel');const bar=$('#aybar');
-bar.innerHTML=`<button onclick="shareSelAyah()">📤 صورة</button><button onclick="copySelAyah()">📋 نسخ</button><button onclick="showTafsir()">📖 تدبّر</button><button onclick="markHifz()">${qhifz(n).includes(i+1)?'✅ محفوظة':'🎓 حفظتها'}</button><button onclick="this.parentNode.style.display='none';document.querySelectorAll('#qread .ay').forEach(e=>e.classList.remove('sel'))">✕</button>`;bar.style.display='flex'}
-function selAyahText(){const[n,i]=selA;return Q[n-1].ayahs[i-1]}
-function shareSelAyah(){shareImage(selAyahText(),`سورة ${Q[selA[0]-1].name} • الآية ${toAr(selA[1])}`)}
-function copySelAyah(){navigator.clipboard&&navigator.clipboard.writeText(selAyahText()+' ﴿'+toAr(selA[1])+'﴾ — سورة '+Q[selA[0]-1].name).then(()=>alertUser('تم النسخ 📋',''))}
-let TF=null,tfLoad=false;
-function loadTafsir(cb){if(TF){cb();return}if(tfLoad)return;tfLoad=true;let s=document.createElement('script');s.src='tafsir-data.js';s.onload=()=>{TF=window.TAFSIR;cb()};document.head.appendChild(s)}
-function showTafsir(){loadTafsir(()=>{const[n,i]=selA;const t=TF[n-1][i-1];const b=$('#tafbox');
-b.innerHTML=`<div class="tafcard"><h3 style="color:var(--accent2)">تدبّر — سورة ${Q[n-1].name}، الآية ${toAr(i)}</h3><p style="color:var(--accent);font-size:19px;line-height:2">${selAyahText()} ﴿${toAr(i)}﴾</p><p>${t}</p><p class="note">التفسير الميسّر — مجمع الملك فهد لطباعة المصحف الشريف.</p><button class="btn" onclick="$('#tafbox').style.display='none'">إغلاق</button></div>`;b.style.display='flex'})}
 function qhifz(n){try{return JSON.parse(localStorage.getItem('az_qhifz')||'{}')[n]||[]}catch(e){return[]}}
 function markHifz(){const[n,i]=selA;let all={};try{all=JSON.parse(localStorage.getItem('az_qhifz')||'{}')}catch(e){}let a=all[n]||[];a=a.includes(i)?a.filter(x=>x!==i):a.concat(i);all[n]=a;localStorage.setItem('az_qhifz',JSON.stringify(all));selectAyah(n,i,document.querySelector(`#qread .ay[data-i="${i}"]`))}
 function hifzCount(){try{return Object.values(JSON.parse(localStorage.getItem('az_qhifz')||'{}')).reduce((s,v)=>s+v.length,0)}catch(e){return 0}}
